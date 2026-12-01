@@ -224,7 +224,7 @@ export default function Gallery() {
       <section className="g-gallery">
         <div className="g-gallery__head">
           <span className="g-eyebrow">Momentos compartidos</span>
-          {photos.length > 0 && <span className="g-count">{photos.length} fotos</span>}
+          {photos.length > 0 && <span className="g-count">{photos.length} {photos.length === 1 ? 'foto' : 'fotos'}</span>}
         </div>
 
         {loading && <p className="g-empty">Cargando fotos…</p>}
