@@ -2,30 +2,23 @@
  * Galería XV María Emilia — backend en Google Apps Script.
  * Guarda las fotos en una carpeta de Google Drive y las sirve a la web.
  *
- * 1. Ejecuta la función `setup` una vez (crea la carpeta y pide permisos).
+ * 1. Ejecuta la función `setup` una vez (pide permisos y comparte la carpeta).
  * 2. Implementar → Nueva implementación → Aplicación web
  *    Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario
  * 3. Copia la URL que termina en /exec y pásala a la web (galeria/config.js).
  */
 
-const FOLDER_NAME = 'XV María Emilia · Fotos de invitados';
+const FOLDER_ID = '1hB1Q-QSBnHV5CfnfZ5HxHBVG_3Kq3RBz'; // carpeta "XV Maria Emilia"
 const MAX_BYTES = 25 * 1024 * 1024; // 25 MB por foto
 
 function setup() {
   const folder = getFolder_();
-  Logger.log('Carpeta lista: ' + folder.getUrl());
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  Logger.log('Carpeta lista: ' + folder.getName() + ' · ' + folder.getUrl());
 }
 
 function getFolder_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('FOLDER_ID');
-  if (id) {
-    try { return DriveApp.getFolderById(id); } catch (e) { /* se recrea abajo */ }
-  }
-  const folder = DriveApp.createFolder(FOLDER_NAME);
-  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  props.setProperty('FOLDER_ID', folder.getId());
-  return folder;
+  return DriveApp.getFolderById(FOLDER_ID);
 }
 
 /** GET → lista de fotos (más recientes primero) */
