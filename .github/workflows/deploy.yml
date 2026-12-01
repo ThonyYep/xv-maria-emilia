@@ -1,4 +1,6 @@
-name: Deploy to GitHub Pages
+# Este sitio se mudó a https://xvmariaemilia.github.io/
+# Publica páginas que redirigen al nuevo dominio (mismo camino).
+name: Deploy redirect to GitHub Pages
 on:
   push:
     branches: [main]
@@ -17,15 +19,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build
+      - name: Build redirect pages
+        run: |
+          mkdir out
+          cat > out/index.html <<'EOF'
+          <!doctype html>
+          <html lang="es"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>XV María Emilia</title>
+          <meta http-equiv="refresh" content="0; url=https://xvmariaemilia.github.io/">
+          <script>
+            var p = location.pathname.replace(/^\/xv-maria-emilia/, '') || '/';
+            location.replace('https://xvmariaemilia.github.io' + p + location.search + location.hash);
+          </script>
+          </head><body style="font-family:Georgia,serif;text-align:center;padding:40px;color:#0e3a5c">
+          <p>Redirigiendo a <a href="https://xvmariaemilia.github.io/">xvmariaemilia.github.io</a>…</p>
+          </body></html>
+          EOF
+          for f in galeria.html tarjeta-qr.html 404.html; do cp out/index.html out/$f; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: out
       - id: deployment
         uses: actions/deploy-pages@v4
